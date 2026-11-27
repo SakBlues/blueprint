@@ -9,8 +9,8 @@ describe("normalizeProjectName", () => {
   });
 
   it("is deterministic for identical inputs", () => {
-    const first = normalizeProjectName("Open_Stage");
-    const second = normalizeProjectName("Open_Stage");
+    const first = normalizeProjectName("My_Demo_App");
+    const second = normalizeProjectName("My_Demo_App");
     assert.deepEqual(first, second);
   });
 
