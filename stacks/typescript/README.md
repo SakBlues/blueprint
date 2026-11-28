@@ -1,6 +1,6 @@
 # TypeScript 技术栈标准
 
-面向 **Node.js 22+ ESM** 的最小 TypeScript 工程下限，适用于工具库、CLI、后端服务与 AI Agent 编排项目。
+面向 **Node.js 26+ Active LTS ESM** 的最小 TypeScript 工程下限，适用于工具库、CLI、后端服务与 AI Agent 编排项目。
 
 活样例（CI 持续验证）：[examples/typescript-minimal/](../../examples/typescript-minimal/)
 

@@ -15,20 +15,20 @@
 
 ## ADR-0002：首批落地 `TypeScript` 栈，工具链采用 `pnpm` + 严格 `tsc` + `Biome` + `node:test`
 
-- **状态**：已采纳（2026-11-27）
+- **状态**：已采纳（2026-11-27；2026-11-29 因首个真实项目落地触发反转条件，升级至 Node 26 Active LTS）
 - **背景**：首个技术栈的核心任务是跑通 `kernel / stacks / modules / examples / CI` 整条闭环，而非一次性覆盖所有语言。
 - **决策**：
   - 首批落地 `TypeScript`；`Python` 与 `Rust` 进入路线图，待真实项目驱动时再立标准。
-  - `examples/typescript-minimal` 使用 `pnpm`、严格 `tsconfig`（显式 `"types": ["node"]`）、与 `engines.node >= 22` 对齐的 `@types/node@^22`、`@biomejs/biome`（统一 lint + format）以及 Node 内置 `node:test`（编译后运行），将 devDependencies 压到极简。
+  - `examples/typescript-minimal` 使用 `pnpm`、严格 `tsconfig`（显式 `"types": ["node"]`）、与 `engines.node >= 26.13.1` 对齐的 `@types/node@^26`、`@biomejs/biome`（统一 lint + format）以及 Node 内置 `node:test`（编译后运行），将 devDependencies 压到极简。
 - **否决的方案**：
   - 同时初始化 TS / Python / Rust 三个栈（前期返工成本高、脱离真实使用）。
   - 使用 ESLint + Prettier + ts-jest 组合（配置分散、插件升级摩擦大）。
-  - 允许 `@types/node` 随最新 Node 主版本漂移到 `26.x`（会导致本地类型检查放行高于 `engines.node >= 22` 的 API）。
+  - 继续停留在维护末期的 Node 22，或允许 `@types/node` 主版本高于 `engines.node`（会导致本地类型检查放行高于最低支持运行时的 API）。
 - **理由**：`TypeScript` 覆盖 CLI / 后端 / Web / AI Agent 编排，公开复用面广；极简工具链能把“下限检查”收敛为单条 `pnpm check`，且易于新项目复制与拔除。
 - **反转条件**：
   - 当需要浏览器 DOM 模拟、组件快照或复杂 mock 时，在对应场景引入 `vitest` 作为测试扩展（不替换极简核心栈的默认项）。
   - 当 Biome 在某关键安全/架构规则上明显缺失且无法通过类型系统弥补时，重评是否补充专用检查器。
-  - 当最低支持 Node LTS 升级至 24+ 时，同步升级 `engines.node`、CI `node-version` 与 `@types/node`。
+  - 当最低支持 Node LTS 升级至 28+ 时，同步升级 `engines.node`、CI `node-version` 与 `@types/node`。
 
 ## ADR-0003：文档坚持单一事实源语言——现阶段采用「精准中文 + 关键英文术语」，不并行维护双语
 
