@@ -4,4 +4,4 @@
 
 | 样例 | 对应标准 | 验证命令 |
 | :--- | :--- | :--- |
-| [typescript-minimal](typescript-minimal/) | [stacks/typescript](../../stacks/typescript/README.md) | `cd examples/typescript-minimal && pnpm install && pnpm check` |
+| [typescript-minimal](typescript-minimal/) | [stacks/typescript](../stacks/typescript/README.md) | `cd examples/typescript-minimal && pnpm install && pnpm check` |
