@@ -1,5 +1,7 @@
 # TypeScript 技术栈标准
 
+> **当前状态**：候选标准（实战验证中）——已落地首个 CI 活样例并由真实项目 `cortex` 消费，待其 M1 两周真实使用验收通过后转正。
+
 面向 **Node.js 26+ Active LTS ESM** 的最小 TypeScript 工程下限，适用于工具库、CLI、后端服务与 AI Agent 编排项目。
 
 活样例（CI 持续验证）：[examples/typescript-minimal/](../../examples/typescript-minimal/)

@@ -34,9 +34,9 @@
 
 ### 2. 参考某个技术栈的标准与活样例
 
-当前已落地的首个技术栈：
+当前候选验证中的首个技术栈：
 
-- **TypeScript**：见 [stacks/typescript/README.md](stacks/typescript/README.md) 与可运行样例 [examples/typescript-minimal/](examples/typescript-minimal/)。
+- **TypeScript（候选 / 实战验证中）**：见 [stacks/typescript/README.md](stacks/typescript/README.md) 与可运行样例 [examples/typescript-minimal/](examples/typescript-minimal/)。
 
 本地验证样例：
 
