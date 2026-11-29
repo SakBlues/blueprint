@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build & test artifacts
+dist/
+dist-test/
+build/
+coverage/
+*.tsbuildinfo
+
+# Personal overlay & local secrets (never commit into the public core)
+.env
+.env.*
+!.env.example
+*.local.*
+.blueprint.local/
+
+# OS & editor noise
+.DS_Store
+Thumbs.db
+*.log

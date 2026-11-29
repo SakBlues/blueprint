@@ -1,13 +1,20 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "vcs": {
-    "enabled": false,
+    "enabled": true,
     "clientKind": "git",
-    "useIgnoreFile": false
+    "useIgnoreFile": true
   },
   "files": {
-    "ignoreUnknown": false,
-    "includes": ["**", "!dist", "!dist-test"]
+    "ignoreUnknown": true,
+    "includes": [
+      "**",
+      "!dist",
+      "!dist-test",
+      "!*.local.*",
+      "!**/*.local.*",
+      "!.blueprint.local"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -32,5 +39,36 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/core/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error",
+            "noProcessGlobal": "error"
+          },
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "../adapters",
+                      "../adapters/**",
+                      "**/adapters",
+                      "**/adapters/**"
+                    ],
+                    "message": "Core modules must not import from adapters; keep dependencies strictly Adapters -> Core."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

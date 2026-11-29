@@ -22,7 +22,7 @@
 
 **硬不变量（所有项目形态均须遵守）**：
 - 依赖方向恒为 **外层适配 / 框架层 → 纯核心层**，禁止纯核心层导入 `node:fs`、`process`、框架 API 或具体外部 SDK。
-- 类型定义版本（如 `@types/node`）不得高于 `package.json` 中 `engines.node` 声明的最低运行版本。
+- 类型定义主版本（如 `@types/node`）不得高于 `package.json` 中 `engines.node` 声明的最低运行版本。
 - 可预期的领域错误优先使用显式联合类型（如 `Result<T, E>`）表达，避免把异常当作常规控制流（性能敏感热路径可按需豁免，并在 ADR 记录理由）。
 
 **默认目录约定（无强约定框架约束时推荐）**：
@@ -58,7 +58,7 @@ tests/         # 单元测试与适配器边界测试
 
 1. 静态检查与格式校验（`pnpm lint`）
 2. 严格类型检查（`pnpm typecheck`）
-3. 构建与全量测试（`pnpm build && pnpm test`）
+3. 构建与可离线复现的单测/边界测试（`pnpm build && pnpm test`；含外部依赖的集成测试另设 `pnpm test:integration` / `pnpm check:all`）
 
 ## 5. 明确不包含（留给具体项目或未来 modules/）
 
