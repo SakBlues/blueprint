@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { normalizeProjectName } from "../core/project-name.js";
 
 export interface CliIo {

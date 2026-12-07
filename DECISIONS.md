@@ -50,9 +50,9 @@
 
 - **状态**：已采纳（2026-11-27；2026-11-29 补充 Biome 原生规则兜底核心层导入边界）
 - **背景**：项目演进时需防止核心层被 Node IO、全局状态或外层适配器反向污染，但引入额外依赖图工具或自写架构 Lint 脚本会增加依赖与维护膨胀。
-- **决策**：不引入 `dependency-cruiser`、`eslint-plugin-boundaries` 等外部架构 Lint 依赖或自定义检查脚本；单包结构下直接复用 Biome 原生内置规则（对 `src/core/**` 开启 `noNodejsModules`、`noProcessGlobal` 与 `noRestrictedImports` 拦截 `../adapters/**` 等反向依赖）零依赖守住核心层导入边界，更高阶的概念一致性通过阶段性人工与 AI 复盘保障。
+- **决策**：不引入 `dependency-cruiser`、`eslint-plugin-boundaries` 等外部架构 Lint 依赖或自定义检查脚本；单包结构下直接复用 Biome 原生内置规则（对 `src/core/**` 开启 `noNodejsModules`、`noProcessGlobal` 与 `noRestrictedImports` 拦截 `../adapters/**` 与 `../index.js` 等反向/barrel 间接依赖，并在具体项目新增运行时 SDK 时同步列入禁表）零依赖守住核心层导入边界，更高阶的概念一致性通过阶段性人工与 AI 复盘保障。
 - **否决的方案**：
   - 引入外部依赖图检查器或提前编写覆盖文件行数、目录命名、模式风格的自定义架构 Lint 规则集（增加依赖负担，误杀率高、易锁死合法演进）。
   - 仅靠文档口头约定核心层不导入 Node 内置模块与适配层（缺乏自动门禁，AI 与多人协作时易静默越界）。
-- **代价与风险**：Biome 的 `noRestrictedImports` 基于导入路径模式匹配而非完整模块依赖图求解，无法自动发现跨中间模块的间接循环依赖；调整物理目录布局时需同步更新 `overrides` 中的路径模式。
+- **代价与风险**：Biome 的 `noRestrictedImports` 基于导入路径模式匹配而非完整模块依赖图求解，无法自动发现跨中间模块的间接循环依赖，且具体项目每次引入新运行时外部 SDK 需人工维护禁表；调整物理目录布局时需同步更新 `overrides` 中的路径模式。
 - **反转条件（Trigger）**：当具体业务项目规模增长（如超过 15–20 个源文件）、出现多层领域子模块需要完整 DAG 无环校验，或路径模式规则已不足以守住边界时，优先通过物理子包隔离（如 `pnpm workspace` 独立 `core` 包 / Rust 独立 crate）由编译器原生拦截；仅在确有跨模块图分析需求且不便拆包时引入专用依赖图检查工具。

@@ -12,10 +12,10 @@
 
 | 能力 | 默认选择 | 为什么选它 | 反转条件（何时调整） |
 | :--- | :--- | :--- | :--- |
-| 包管理 | `pnpm` | 严格依赖隔离（防止幽灵依赖）、磁盘占用小、锁文件确定性好 | 团队或运行环境强制要求 `npm` / `bun` |
+| 包管理 | `pnpm`（`package.json` 固定 `packageManager`） | 严格依赖隔离（防止幽灵依赖）、磁盘占用小、锁文件确定性好 | 团队或运行环境强制要求 `npm` / `bun` |
 | 类型检查 | `typescript`（严格模式） | 用编译器替代大量防御性注释与运行时空值排查 | 无（TypeScript 栈核心底线） |
 | 运行时类型定义 | `@types/node`（主版本对齐 `engines.node` 最低 LTS） | 防止类型检查放行高于最低支持运行时的 API，避免本地通过而目标环境运行失败 | 提升声明支持的最低 Node LTS 版本时同步升级 |
-| Lint + 格式化 | `@biomejs/biome` | 单一工具+单一配置替代 ESLint + Prettier，低迁移成本、速度快、升级摩擦低 | 强依赖某项 Biome 尚未提供的框架专用规则时 |
+| Lint + 格式化 + 核心层门禁 | `@biomejs/biome` | 单一工具替代 ESLint + Prettier，并通过 `overrides` 零依赖强制拦截 `src/core/**` 导入 Node 内置模块、`process`、外层适配及禁止的 SDK | 强依赖某项 Biome 尚未提供的框架专用规则，或需要完整模块图 DAG 校验时 |
 | 测试运行器 | Node 内置 `node:test` + `node:assert/strict` | 零额外测试框架依赖，直接验证编译后的真实 ESM 产物 | 需要浏览器 DOM 模拟、前端组件测试或复杂 mock 时引入 `vitest` |
 
 ---
@@ -23,8 +23,9 @@
 ## 2. 边界不变量与默认目录约定
 
 **硬不变量（所有项目形态均须遵守）**：
-- 依赖方向恒为 **外层适配 / 框架层 → 纯核心层**，禁止纯核心层导入 `node:fs`、`process`、框架 API 或具体外部 SDK。
+- 依赖方向恒为 **外层适配 / 框架层 → 纯核心层**，禁止纯核心层导入 `node:*`、`process`、外层目录（如 `../adapters/**`）、对外总出口（如 `../index.js`，防止经 barrel 间接绕过）或具体外部 SDK。单包项目通过 `biome.json` 的 `overrides` 机械兜底（`noNodejsModules`、`noProcessGlobal`、`noRestrictedImports`）；每新增运行时外部 SDK 依赖（如 `pg`、`zod`）时，须同步加入 `src/core/**` 的 `noRestrictedImports` 禁表。
 - 类型定义主版本（如 `@types/node`）不得高于 `package.json` 中 `engines.node` 声明的最低运行版本。
+- CLI 入口直接判定采用 Node 26 原生 `import.meta.main`（避免脆弱的 `argv[1]` 路径字符串比对）。
 - 可预期的领域错误优先使用显式联合类型（如 `Result<T, E>`）表达，避免把异常当作常规控制流（性能敏感热路径可按需豁免，并在 ADR 记录理由）。
 
 **默认目录约定（无强约定框架约束时推荐）**：
@@ -45,6 +46,7 @@ tests/         # 单元测试与适配器边界测试
 
 以下严格项属于不可妥协的默认底线：
 
+- `"target": "ES2025"`（对齐 Node 26 Active LTS 运行时基线）
 - `"strict": true`
 - `"noUncheckedIndexedAccess": true`（强制处理数组/字典下标可能为 `undefined`）
 - `"exactOptionalPropertyTypes": true`（区分“属性省略”与“显式传 `undefined`”）

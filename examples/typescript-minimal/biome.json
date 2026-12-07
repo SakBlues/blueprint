@@ -7,14 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": [
-      "**",
-      "!dist",
-      "!dist-test",
-      "!*.local.*",
-      "!**/*.local.*",
-      "!.blueprint.local"
-    ]
+    "includes": ["**", "!dist", "!dist-test", "!*.local.*", "!**/*.local.*"]
   },
   "formatter": {
     "enabled": true,
@@ -59,9 +52,11 @@
                       "../adapters",
                       "../adapters/**",
                       "**/adapters",
-                      "**/adapters/**"
+                      "**/adapters/**",
+                      "../index",
+                      "../index.js"
                     ],
-                    "message": "Core modules must not import from adapters; keep dependencies strictly Adapters -> Core."
+                    "message": "Core modules must not import from adapters or root barrel; keep dependencies strictly Adapters -> Core."
                   }
                 ]
               }

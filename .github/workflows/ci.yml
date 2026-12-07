@@ -7,8 +7,12 @@ on:
 
 jobs:
   typescript-minimal:
-    name: examples/typescript-minimal
-    runs-on: ubuntu-latest
+    name: examples/typescript-minimal (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         working-directory: examples/typescript-minimal

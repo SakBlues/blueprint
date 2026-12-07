@@ -4,11 +4,11 @@
 
 > 混合语言项目仅对承担核心构建与维护重心的**主栈**套用完整栈标准；少量辅助脚本或静态预览文件以最小必要检查为准，不强行引入整套第二工具链。
 
-## 已落地技术栈
+## 已收录技术栈
 
-| 栈 | 适用场景 | 标准文档 | 活样例 |
-| :--- | :--- | :--- | :--- |
-| **TypeScript** | CLI、后端服务、Web 应用、工具库、AI Agent 编排 | [typescript/README.md](typescript/README.md) | [examples/typescript-minimal](../examples/typescript-minimal/) |
+| 栈 | 状态 | 适用场景 | 标准文档 | 活样例 |
+| :--- | :--- | :--- | :--- | :--- |
+| **TypeScript** | 候选（实战验证中） | CLI、后端服务、Web 应用、工具库、AI Agent 编排 | [typescript/README.md](typescript/README.md) | [examples/typescript-minimal](../examples/typescript-minimal/) |
 
 ## 规划中的后续技术栈
 
@@ -17,8 +17,10 @@
 - **Python**：AI Agent 实验、自动化工作流、数据处理与脚本
 - **Rust**：高性能核心引擎、单文件分发 CLI、底层工具链
 
-## 新增技术栈的准入条件
+## 准入与转正标准（单一定义源）
 
-1. 只定义该栈的**强制下限**（依赖边界、严格检查、测试入口、构建与锁文件），不捆绑具体业务框架。
-2. 必须配套 `examples/<stack>-minimal/` 可运行样例，并接入 [.github/workflows/ci.yml](../.github/workflows/ci.yml)。
-3. 工具链选择必须写清**适用边界与反转条件**，方便后续随生态变化平滑替换。
+1. **候选准入**：
+   - 只定义该栈的**强制下限**（依赖边界、严格检查、测试入口、构建与锁文件），不捆绑具体业务框架。
+   - 至少在 1 个真实项目中落地使用，并配套 `examples/<stack>-minimal/` 可运行样例接入 [.github/workflows/ci.yml](../.github/workflows/ci.yml)。
+   - 工具链选择必须写清**适用边界与反转条件**，方便后续随生态变化平滑替换。
+2. **转正（候选 → 稳定）**：真实消费项目跑满至少 2 周日常闭环、且实战中暴露的栈级下限修复已回流至 `stacks/` 与活样例并通过 CI 后，状态升级为“稳定”。
