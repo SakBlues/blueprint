@@ -7,7 +7,14 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!dist", "!dist-test", "!*.local.*", "!**/*.local.*"]
+    "includes": [
+      "**",
+      "!dist",
+      "!dist-test",
+      "!node_modules",
+      "!*.local.*",
+      "!**/*.local.*"
+    ]
   },
   "formatter": {
     "enabled": true,
