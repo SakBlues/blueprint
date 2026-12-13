@@ -14,7 +14,7 @@
 | 能力 | 默认选择 | 为什么选它 | 反转条件（何时调整） |
 | :--- | :--- | :--- | :--- |
 | 包管理 | `pnpm`（`package.json` 固定 `packageManager`） | 严格依赖隔离（防止幽灵依赖）、磁盘占用小、锁文件确定性好 | 团队或运行环境强制要求 `npm` / `bun` |
-| 类型检查与核心纯度 | `typescript`（严格模式 + `tsconfig.core.json`） | 主配置守住类型安全；`tsconfig.core.json` 以 `"rootDir": "src/core"` + `"types": []` 编译器白名单将 `src/core/` 锁死在纯 ECMAScript 与核心目录模块图内，无需维护易漏的黑名单 | 无（TypeScript 栈核心底线） |
+| 类型检查与核心纯度 | `typescript`（严格模式 + `tsconfig.core.json`） | 主配置守住类型安全；`tsconfig.core.json` 以 `"rootDir": "src/core"` + `"types": []` 编译器白名单将 `src/core/` 锁死在纯 ECMAScript 与核心目录模块图内，无需维护易漏的黑名单 | 严格类型检查为栈底线无反转条件；单包 `tsconfig.core.json` 边界在项目超 15–20 源文件或需多层 DAG 校验时按 [ADR-0004](../../DECISIONS.md) 升格为独立 `core` 子包 |
 | 运行时类型定义 | `@types/node`（主版本对齐 `engines.node` 最低 LTS） | 防止类型检查放行高于最低支持运行时的 API，避免本地通过而目标环境运行失败 | 提升声明支持的最低 Node LTS 版本时同步升级 |
 | Lint + 格式化 + 导入边界 | `@biomejs/biome` | 单一工具替代 ESLint + Prettier，并通过极简 `overrides` 禁止 `src/core/**` 导入 `node:*`、`process` 与外部包 | 强依赖某项 Biome 尚未提供的框架专用规则，或需要完整模块图 DAG 校验时 |
 | 测试运行器与基础能力 | Node 运行时原生标准库（`node:test`、CLI 参数解析、环境变量解析、`fetch` 等） | 优先利用运行时内置能力将依赖树压到极简，降低供应链与升级维护税 | 原生能力明显不足（如复杂 DOM/组件测试需 `vitest`）时按需引入 |
@@ -24,7 +24,7 @@
 ## 2. 边界不变量与默认目录约定
 
 **机器强制不变量（由 `pnpm check` 自动门禁守住）**：
-- 依赖方向恒为 **外层适配 / 框架层 → 纯核心层**，禁止纯核心层使用运行时全局 IO 或导入 `src/core/` 之外的本地文件与未批准外部包。单包项目采用 **`tsconfig.core.json`（`"rootDir": "src/core"` + 纯 ECMAScript `lib` + `"types": []`）+ Biome 外部包封杀规则**零依赖兜底（放行 `src/core/` 内部子目录相对导入）；仅当确需成熟的标准格式解析或纯算法库（须纯计算、零 IO、优先零传递依赖）时，经项目 ADR 记录后可在具体项目的 `biome.json` 中对该包显式白名单放行（仍受 `tsconfig.core.json` 约束）。
+- 依赖方向恒为 **外层适配 / 框架层 → 纯核心层**，禁止纯核心层使用运行时全局 IO 或导入 `src/core/` 之外的本地文件与未批准外部包。单包项目采用 **`tsconfig.core.json`（`"rootDir": "src/core"` + 纯 ECMAScript `lib` + `"types": []`）+ Biome 外部包封杀规则**零依赖兜底（放行 `src/core/` 内部子目录相对导入）；仅当确需成熟的标准格式解析或纯算法库（须纯计算、零 IO、优先零传递依赖）时，经项目 ADR 记录后可在具体项目的 `biome.json` 中对该包显式白名单放行（`src/core/` 自身源码仍持续受 `tsconfig.core.json` 约束，第三方包内部纯度由 ADR 人工审查把关）。
 
 **默认工程约定（随版本/设计评审对齐）**：
 - `engines.node`、CI `node-version`、`@types/node` 主版本与 `tsconfig.target` 四者对齐同一当前 Active LTS。
@@ -49,7 +49,7 @@ tests/         # 单元测试与适配器边界测试（引入集成测试时宜
 
 以下严格项属于不可妥协的默认底线：
 
-- `"target"` 与当前验证基线 LTS 对齐（当前为 `"ES2025"`）；`tsconfig.core.json` 单独锁定同级纯 ECMAScript `"lib"`、`"rootDir": "src/core"` 且 `"types": []`
+- `"target"` 与 `"lib"` 均与当前验证基线 LTS 对齐（当前为 `"ES2025"`，避免 Node 项目隐式混入 DOM 全局类型）；`tsconfig.core.json` 单独锁定 `"rootDir": "src/core"` 与 `"types": []`
 - `"strict": true`
 - `"noUncheckedIndexedAccess": true`（强制处理数组/字典下标可能为 `undefined`）
 - `"exactOptionalPropertyTypes": true`（区分“属性省略”与“显式传 `undefined`”；若内部入参本身无需区分两者——如承接校验器或 CLI 解析器的 `T | undefined`——直接显式声明 `foo?: T | undefined` 避免适配层条件展开样板）
