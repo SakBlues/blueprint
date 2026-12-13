@@ -57,18 +57,6 @@
                   {
                     "group": ["**", "!./*", "!./**", "!../*", "!../**"],
                     "message": "Core modules must not import external packages or Node built-ins; keep src/core/ dependency-free."
-                  },
-                  {
-                    "group": [
-                      "../adapters",
-                      "../adapters/**",
-                      "**/adapters",
-                      "**/adapters/**",
-                      "../index",
-                      "../index.js",
-                      "../index.ts"
-                    ],
-                    "message": "Core modules must not import from adapters or root barrel; keep dependencies strictly Adapters -> Core."
                   }
                 ]
               }

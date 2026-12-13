@@ -16,7 +16,7 @@
 | 包管理 | `pnpm`（`package.json` 固定 `packageManager`） | 严格依赖隔离（防止幽灵依赖）、磁盘占用小、锁文件确定性好 | 团队或运行环境强制要求 `npm` / `bun` |
 | 类型检查与核心纯度 | `typescript`（严格模式 + `tsconfig.core.json`） | 主配置守住类型安全；`tsconfig.core.json` 以 `"rootDir": "src/core"` + `"types": []` 编译器白名单将 `src/core/` 锁死在纯 ECMAScript 与核心目录模块图内，无需维护易漏的黑名单 | 无（TypeScript 栈核心底线） |
 | 运行时类型定义 | `@types/node`（主版本对齐 `engines.node` 最低 LTS） | 防止类型检查放行高于最低支持运行时的 API，避免本地通过而目标环境运行失败 | 提升声明支持的最低 Node LTS 版本时同步升级 |
-| Lint + 格式化 + 导入边界 | `@biomejs/biome` | 单一工具替代 ESLint + Prettier，并通过极简 `overrides` 禁止 `src/core/**` 导入外部包、`node:*`、`../adapters/**` 与根出口 | 强依赖某项 Biome 尚未提供的框架专用规则，或需要完整模块图 DAG 校验时 |
+| Lint + 格式化 + 导入边界 | `@biomejs/biome` | 单一工具替代 ESLint + Prettier，并通过极简 `overrides` 禁止 `src/core/**` 导入 `node:*`、`process` 与外部包 | 强依赖某项 Biome 尚未提供的框架专用规则，或需要完整模块图 DAG 校验时 |
 | 测试运行器与基础能力 | Node 运行时原生标准库（`node:test`、CLI 参数解析、环境变量解析、`fetch` 等） | 优先利用运行时内置能力将依赖树压到极简，降低供应链与升级维护税 | 原生能力明显不足（如复杂 DOM/组件测试需 `vitest`）时按需引入 |
 
 ---
