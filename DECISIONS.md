@@ -51,8 +51,8 @@
 - **状态**：已采纳（2026-11-27；2026-12-13 升级为 `tsconfig.core.json` 编译器白名单 + Biome 极简导入规则）
 - **背景**：项目演进时需防止 `src/core/` 被 Node IO、运行时全局对象、第三方 SDK 或外层适配器反向污染；但引入外部依赖图工具或自写正则扫描脚本维护成本高，而仅在 Linter 里逐项罗列全局黑名单会随运行时版本升级不断漏网。
 - **决策**：不引入 `dependency-cruiser`、`eslint-plugin-boundaries` 等外部架构 Lint 依赖或自写正则检查脚本；单包结构下采用零依赖双层兜底：
-  1. **编译器白名单隔离（`tsconfig.core.json`）**：针对 `src/core/**/*.ts` 单独配置 `"lib": ["ES2025"]` 与 `"types": []`（不注入 Node 与 DOM 全局类型）并接入 `pnpm typecheck`，在编译期天然封杀 `node:*`、`process`、`fetch`、`WebSocket`、`console`、`Buffer`、定时器以及未来运行时新增的任何全局 IO API；
-  2. **Biome 极简导入边界（`biome.json`）**：对 `src/core/**` 开启 `noNodejsModules`、`noProcessGlobal` 与 `noRestrictedImports`（默认禁止全部非相对路径的外部包导入，以及 `../adapters/**` 和根出口 `../index.*`），同时放行 `src/core/` 内部子目录间的合法相对导入；若具体项目确需引入纯计算/标准格式解析库（如零传递依赖、纯 ECMAScript 的 `yaml`），须经项目 ADR 审查记录后在 `biome.json` 对该包做显式白名单放行（仍持续受 `tsconfig.core.json` 零 IO 约束）。
+  1. **编译器白名单与模块图根目录隔离（`tsconfig.core.json`）**：针对 `src/core/**/*.ts` 单独配置 `"rootDir": "src/core"`、纯 ECMAScript `"lib"` 与 `"types": []`（不注入 Node 与 DOM 全局类型）并接入 `pnpm typecheck`，在编译期同时封杀一切运行时全局 IO API（`node:*`、`process`、`fetch`、`console`、`Buffer`、定时器等）以及**任意层级子目录向 `src/core/` 之外本地文件的导入**（`TS6059`，覆盖 `../adapters/**`、多级 `../../index.js` 或未来新增的任意外层目录）；
+  2. **Biome 极简导入边界（`biome.json`）**：对 `src/core/**` 开启 `noNodejsModules`、`noProcessGlobal` 与 `noRestrictedImports`（默认禁止全部非相对路径的外部 `node_modules` 包导入），同时放行 `src/core/` 内部子目录间的合法相对导入；若具体项目确需引入纯计算/标准格式解析库（须纯计算、零 IO、优先零传递依赖），须经项目 ADR 审查记录后在 `biome.json` 对该包做显式白名单放行（仍持续受 `tsconfig.core.json` 零 IO 与 `rootDir` 约束）。
 - **否决的方案**：
   - 引入外部依赖图检查器或编写基于正则表达式的自定义架构扫描测试（增加依赖或维护一套脆弱的文本解析器）。
   - 在 Biome 中维护一份不断增长的 `deniedGlobals` 黑名单，或一刀切禁止 `..` 相对导入（前者随 Node 升级打地鼠，后者误杀 `src/core/` 内部子目录演进）。
