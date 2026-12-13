@@ -22,7 +22,7 @@
     "clean": "pnpm clean:dist && pnpm clean:test",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.core.json",
     "build": "pnpm clean:dist && tsc -p tsconfig.build.json",
     "test": "pnpm clean:test && tsc -p tsconfig.test.json && node --test \"dist-test/tests/**/*.test.js\"",
     "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm test"

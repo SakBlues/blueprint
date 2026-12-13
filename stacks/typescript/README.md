@@ -1,8 +1,9 @@
 # TypeScript 技术栈标准
 
-> **当前状态**：候选标准（实战验证中）——已落地首个 CI 活样例并由真实项目 `cortex` 消费，待其 M1 两周真实使用验收通过后转正。
+> **当前状态**：候选标准（实战验证中）——已落地首个 CI 活样例并在真实后端/CLI 项目 `cortex` 中验证，待核心边界机制在新一轮迭代中收敛且明确覆盖范围后转正（当前仅在 Node CLI / 后端服务形态验证，Web 前端形态尚未验证）。
+> **当前验证基线**：Node.js 26 Active LTS（`>=26.13.1`）/ `ES2025`（随 Active LTS 滚动升级时，同步更新活样例与本行基线；下方原则层与具体版本号解耦）。
 
-面向 **Node.js 26+ Active LTS ESM** 的最小 TypeScript 工程下限，适用于工具库、CLI、后端服务与 AI Agent 编排项目。
+面向 **Active LTS Node.js ESM** 的最小 TypeScript 工程下限，适用于工具库、CLI、后端服务与 AI Agent 编排项目。
 
 活样例（CI 持续验证）：[examples/typescript-minimal/](../../examples/typescript-minimal/)
 
@@ -13,19 +14,19 @@
 | 能力 | 默认选择 | 为什么选它 | 反转条件（何时调整） |
 | :--- | :--- | :--- | :--- |
 | 包管理 | `pnpm`（`package.json` 固定 `packageManager`） | 严格依赖隔离（防止幽灵依赖）、磁盘占用小、锁文件确定性好 | 团队或运行环境强制要求 `npm` / `bun` |
-| 类型检查 | `typescript`（严格模式） | 用编译器替代大量防御性注释与运行时空值排查 | 无（TypeScript 栈核心底线） |
+| 类型检查与核心纯度 | `typescript`（严格模式 + `tsconfig.core.json`） | 主配置守住类型安全；`tsconfig.core.json` 以 `"types": []` 编译器白名单将 `src/core/` 隔离在纯 ECMAScript 环境，无需维护易漏的全局黑名单 | 无（TypeScript 栈核心底线） |
 | 运行时类型定义 | `@types/node`（主版本对齐 `engines.node` 最低 LTS） | 防止类型检查放行高于最低支持运行时的 API，避免本地通过而目标环境运行失败 | 提升声明支持的最低 Node LTS 版本时同步升级 |
-| Lint + 格式化 + 核心层门禁 | `@biomejs/biome` | 单一工具替代 ESLint + Prettier，并通过 `overrides` 零依赖强制拦截 `src/core/**` 导入 Node 内置模块、`process`、外层适配及禁止的 SDK | 强依赖某项 Biome 尚未提供的框架专用规则，或需要完整模块图 DAG 校验时 |
-| 测试运行器 | Node 内置 `node:test` + `node:assert/strict` | 零额外测试框架依赖，直接验证编译后的真实 ESM 产物 | 需要浏览器 DOM 模拟、前端组件测试或复杂 mock 时引入 `vitest` |
+| Lint + 格式化 + 导入边界 | `@biomejs/biome` | 单一工具替代 ESLint + Prettier，并通过极简 `overrides` 禁止 `src/core/**` 导入外部包、`node:*`、`../adapters/**` 与根出口 | 强依赖某项 Biome 尚未提供的框架专用规则，或需要完整模块图 DAG 校验时 |
+| 测试运行器与基础能力 | Node 运行时原生标准库（`node:test`、CLI 参数解析、环境变量解析、`fetch` 等） | 优先利用运行时内置能力将依赖树压到极简，降低供应链与升级维护税 | 原生能力明显不足（如复杂 DOM/组件测试需 `vitest`）时按需引入 |
 
 ---
 
 ## 2. 边界不变量与默认目录约定
 
 **硬不变量（所有项目形态均须遵守）**：
-- 依赖方向恒为 **外层适配 / 框架层 → 纯核心层**，禁止纯核心层导入 `node:*`、`process`、外层目录（如 `../adapters/**`）、对外总出口（如 `../index.js`，防止经 barrel 间接绕过）或具体外部 SDK。单包项目通过 `biome.json` 的 `overrides` 机械兜底（`noNodejsModules`、`noProcessGlobal`、`noRestrictedImports`）；每新增运行时外部 SDK 依赖（如 `pg`、`zod`）时，须同步加入 `src/core/**` 的 `noRestrictedImports` 禁表。
-- 类型定义主版本（如 `@types/node`）不得高于 `package.json` 中 `engines.node` 声明的最低运行版本。
-- CLI 入口直接判定采用 Node 26 原生 `import.meta.main`（避免脆弱的 `argv[1]` 路径字符串比对）。
+- 依赖方向恒为 **外层适配 / 框架层 → 纯核心层**，禁止纯核心层使用运行时全局 IO 或导入外部包、外层适配目录与根出口。单包项目采用 **`tsconfig.core.json`（纯 ECMAScript `lib` + `"types": []` 编译器白名单）+ Biome 极简导入规则** 零依赖兜底，并允许 `src/core/` 内部子目录间的合法相对导入。
+- `engines.node`、CI `node-version`、`@types/node` 主版本与 `tsconfig.target` 四者必须对齐同一当前 Active LTS。
+- CLI 入口直接判定优先采用运行时原生能力（当前基线使用 `import.meta.main`，避免脆弱的 `argv[1]` 路径字符串比对）。
 - 可预期的领域错误优先使用显式联合类型（如 `Result<T, E>`）表达，避免把异常当作常规控制流（性能敏感热路径可按需豁免，并在 ADR 记录理由）。
 
 **默认目录约定（无强约定框架约束时推荐）**：
@@ -35,7 +36,7 @@ src/
   core/        # 纯业务逻辑与领域不变量（零 IO、零框架依赖）
   adapters/    # CLI、HTTP、文件、数据库、外部 API 等外部副作用边界层
   index.ts     # 显式对外出口
-tests/         # 单元测试与适配器边界测试
+tests/         # 单元测试与适配器边界测试（引入集成测试时宜按目录分离）
 ```
 
 > 若项目使用强约定框架（如 Next.js `app/`）或采用 Monorepo 多包布局，服从框架或子包的物理目录结构，不强搬目录名，只守住上面的**单向依赖不变量**。
@@ -46,12 +47,12 @@ tests/         # 单元测试与适配器边界测试
 
 以下严格项属于不可妥协的默认底线：
 
-- `"target": "ES2025"`（对齐 Node 26 Active LTS 运行时基线）
+- `"target"` 与当前验证基线 LTS 对齐（当前为 `"ES2025"`）；`tsconfig.core.json` 单独锁定同级纯 ECMAScript `"lib"` 且 `"types": []`
 - `"strict": true`
 - `"noUncheckedIndexedAccess": true`（强制处理数组/字典下标可能为 `undefined`）
 - `"exactOptionalPropertyTypes": true`（区分“属性省略”与“显式传 `undefined`”）
 - `"verbatimModuleSyntax": true`（强制明确 `import type`，避免运行期残留空导入）
-- `"types": ["node"]`（显式声明全局类型，对齐 TypeScript 6/7 默认不自动注入 `@types/*` 的行为）
+- `"types": ["node"]`（主配置显式声明全局类型，对齐 TypeScript 6/7 默认不自动注入 `@types/*` 的行为）
 - `"module": "NodeNext"` + `"moduleResolution": "NodeNext"`（严格对齐 Node 原生 ESM 语义）
 
 ---
@@ -61,8 +62,8 @@ tests/         # 单元测试与适配器边界测试
 每个 TypeScript 项目必须暴露单条 `pnpm check` 命令，依次执行：
 
 1. 静态检查与格式校验（`pnpm lint`）
-2. 严格类型检查（`pnpm typecheck`）
-3. 构建与可离线复现的单测/边界测试（`pnpm build && pnpm test`；含外部依赖的集成测试另设 `pnpm test:integration` / `pnpm check:all`）
+2. 严格类型与核心层纯度检查（`pnpm typecheck`，含 `tsconfig.core.json`）
+3. 构建与可离线复现的单测/边界测试（`pnpm build && pnpm test`；含外部依赖的集成测试另设 `pnpm test:integration` / `pnpm check:all`，涉路径与文件系统的测试须在 CI 覆盖跨平台矩阵）
 
 ## 5. 明确不包含（留给具体项目或未来 modules/）
 

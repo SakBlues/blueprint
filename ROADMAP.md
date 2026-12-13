@@ -5,7 +5,7 @@
 ## 当前阶段（Phase 1）
 
 - [x] 建立 `kernel/` 语言无关内核、成熟度档位（`prototype` / `production`）与治理模板
-- [ ] 将首个技术栈标准 `stacks/typescript/` 由**候选（验证中）**转正（待首个真实消费项目 `cortex` 完成 M1 两周真实使用验收）
+- [ ] 将首个技术栈标准 `stacks/typescript/` 由**候选（验证中）**转正（待核心边界机制在真实项目新一轮迭代中收敛且明确覆盖范围后，按 [stacks/README.md](stacks/README.md) 毕业标准升级）
 - [x] 落地首个 CI 验证的活样例：`examples/typescript-minimal/`
 
 ## 后续技术栈方向（按真实需求陆续接入）
