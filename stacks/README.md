@@ -8,7 +8,7 @@
 
 | 栈 | 状态 | 适用场景 | 标准文档 | 活样例 |
 | :--- | :--- | :--- | :--- | :--- |
-| **TypeScript** | 候选（实战验证中） | CLI、后端服务、工具库、AI Agent 编排 | [typescript/README.md](typescript/README.md) | [examples/typescript-minimal](../examples/typescript-minimal/) |
+| **TypeScript** | 稳定（Node CLI / 后端） | CLI、后端服务、工具库、AI Agent 编排（Web 前端暂未纳入） | [typescript/README.md](typescript/README.md) | [examples/typescript-minimal](../examples/typescript-minimal/) |
 
 ## 规划中的后续技术栈
 

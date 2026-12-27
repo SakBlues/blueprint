@@ -34,9 +34,9 @@
 
 ### 2. 参考某个技术栈的标准与活样例
 
-当前候选验证中的首个技术栈：
+当前已稳定的首个技术栈：
 
-- **TypeScript（候选 / 实战验证中）**：见 [stacks/typescript/README.md](stacks/typescript/README.md) 与可运行样例 [examples/typescript-minimal/](examples/typescript-minimal/)。
+- **TypeScript（稳定 · Node CLI / 后端服务 / 工具库）**：见 [stacks/typescript/README.md](stacks/typescript/README.md) 与可运行样例 [examples/typescript-minimal/](examples/typescript-minimal/)（Web 前端形态暂未纳入验证）。
 
 本地验证样例：
 
